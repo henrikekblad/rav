@@ -77,7 +77,7 @@ Options:
   mailbox already has (matched by Message-ID). This is what you want when moving from another
   fetching setup.
 - **Clean up at the source, keep N days**: see below. Off by default; 7 days is suggested.
-- **Deliver to folder**: fetched mail goes into this folder here (e.g. "Drivec") instead of the
+- **Deliver to folder**: fetched mail goes into this folder here (e.g. "Work") instead of the
   Inbox, by IMAP APPEND; the folder is made if it is missing. Spam from the source still goes to
   Junk. With LMTP and *Apply my filters* on, your Sieve script decides where mail goes, like for
   any incoming mail, and the folder is not used; the card says which applies.
