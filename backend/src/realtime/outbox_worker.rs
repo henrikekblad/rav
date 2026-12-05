@@ -363,7 +363,7 @@ mod identity_transport_tests {
     /// An identity sending through a Mailgun-like relay.
     async fn relayed_identity(e: &Env) -> i64 {
         db::pool::with_user_db(&e.deps.db_pool_manager, USER, |c| {
-            c.execute("INSERT INTO identities (display_name, email) VALUES ('Henrik', 'hek@sensnology.se')", []).unwrap();
+            c.execute("INSERT INTO identities (display_name, email) VALUES ('Anna', 'anna@company.example')", []).unwrap();
             let id = c.last_insert_rowid();
             let input = crate::smtp::identity::Input {
                 mode: "custom".into(),
@@ -371,7 +371,7 @@ mod identity_transport_tests {
                 host: "smtp.eu.mailgun.org".into(),
                 port: 587,
                 security: "starttls".into(),
-                username: "postmaster@sensnology.se".into(),
+                username: "postmaster@company.example".into(),
                 password: Some("mg".into()),
             };
             let s = crate::smtp::identity::settings_from(&input, None, None, USER, id).map_err(|e| e.to_string())?;
@@ -420,8 +420,8 @@ mod identity_transport_tests {
         let entry = scheduled(&e, Some(id)).await;
         process_entry(&entry, &creds(), &e.deps).await;
         let used = e.smtp.used.lock().unwrap().clone();
-        assert_eq!(used, vec![("smtp.eu.mailgun.org".to_string(), 587, "postmaster@sensnology.se".to_string(), false)]);
-        assert!(e.smtp.last_sent().unwrap().from.contains("hek@sensnology.se"));
+        assert_eq!(used, vec![("smtp.eu.mailgun.org".to_string(), 587, "postmaster@company.example".to_string(), false)]);
+        assert!(e.smtp.last_sent().unwrap().from.contains("anna@company.example"));
         let left = db::pool::with_user_db(&e.deps.db_pool_manager, USER, move |c| db::outbox::get(c, &entry.id)).await.unwrap();
         assert!(left.is_none(), "sent and removed from the outbox");
     }

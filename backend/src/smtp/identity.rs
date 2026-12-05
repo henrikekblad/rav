@@ -546,7 +546,7 @@ mod tests {
             host: "smtp.eu.mailgun.org".into(),
             port: 587,
             security: "starttls".into(),
-            username: "postmaster@sensnology.se".into(),
+            username: "postmaster@company.example".into(),
             password: password.map(str::to_string),
         }
     }
@@ -610,7 +610,7 @@ mod tests {
         old.extend(file.encrypt(aes_gcm::Nonce::from_slice(&[1u8; 12]), &b"mg-old"[..]).unwrap());
         let stored = old.clone();
         crate::db::pool::with_user_db(&db, "ab12", move |c| {
-            c.execute("INSERT INTO identities (display_name, email) VALUES ('', 'hek@sensnology.se')", []).unwrap();
+            c.execute("INSERT INTO identities (display_name, email) VALUES ('', 'anna@company.example')", []).unwrap();
             c.execute(
                 "INSERT INTO identity_smtp (identity_id, mode, host, port, security, username, password_enc, updated_at)
                  VALUES (1, 'custom', 'smtp.eu.mailgun.org', 587, 'starttls', 'pm', ?1, 1)",
@@ -656,9 +656,9 @@ mod tests {
     #[test]
     fn stored_per_identity_and_found_by_from_address() {
         let conn = open_test_db();
-        conn.execute("INSERT INTO identities (display_name, email) VALUES ('', 'hek@sensnology.se')", []).unwrap();
+        conn.execute("INSERT INTO identities (display_name, email) VALUES ('', 'anna@company.example')", []).unwrap();
         let id = conn.last_insert_rowid();
-        assert_eq!(identity_for(&conn, None, "HEK@sensnology.se").unwrap(), Some(id));
+        assert_eq!(identity_for(&conn, None, "ANNA@company.example").unwrap(), Some(id));
         assert_eq!(identity_for(&conn, None, "other@x").unwrap(), None);
         let s = settings_from(&custom(Some("p")), None, None, "ab12", id).unwrap().unwrap();
         set(&conn, id, Some(&s)).unwrap();

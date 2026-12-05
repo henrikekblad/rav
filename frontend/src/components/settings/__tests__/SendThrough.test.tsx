@@ -12,8 +12,8 @@ vi.mock("sonner", () => ({ toast: { success: vi.fn(), error: vi.fn() } }));
 
 const identity: Identity = {
   id: 4,
-  display_name: "Henrik",
-  email: "hek@sensnology.se",
+  display_name: "Anna",
+  email: "anna@company.example",
   signature_html: "",
   is_default: false,
   created_at: "",
@@ -52,7 +52,7 @@ describe("SendThroughForm", () => {
     renderIt();
     fireEvent.change(screen.getByLabelText("Send through"), { target: { value: "custom" } });
     fireEvent.change(screen.getByLabelText("SMTP server"), { target: { value: "smtp.eu.mailgun.org" } });
-    fireEvent.change(screen.getByLabelText("Username"), { target: { value: "postmaster@sensnology.se" } });
+    fireEvent.change(screen.getByLabelText("Username"), { target: { value: "postmaster@company.example" } });
     fireEvent.change(screen.getByLabelText("Password"), { target: { value: "mg" } });
     fireEvent.click(screen.getByRole("button", { name: "Test login" }));
     await screen.findByText("Logged in to the SMTP server.");
@@ -62,7 +62,7 @@ describe("SendThroughForm", () => {
       host: "smtp.eu.mailgun.org",
       port: 587,
       security: "starttls",
-      username: "postmaster@sensnology.se",
+      username: "postmaster@company.example",
       password: "mg",
       identity_id: 4,
       send: false,

@@ -32,7 +32,7 @@ vi.mock("@/hooks/useSavedSearches", () => ({
 
 vi.mock("@/hooks/useAutocomplete", () => ({
   useAutocomplete: (q: string) => ({
-    results: q.length >= 2 ? [{ item: { email: "albin@example.com", name: "Albin O", source: "known" }, score: 1 }] : [],
+    results: q.length >= 2 ? [{ item: { email: "olle@example.com", name: "Olle O", source: "known" }, score: 1 }] : [],
     isLoading: false,
     error: null,
   }),
@@ -78,7 +78,7 @@ describe("SearchBar", () => {
     fireEvent.change(input, { target: { value: "hej from:al" } });
     fireEvent.keyDown(input, { key: "ArrowDown" });
     fireEvent.keyDown(input, { key: "Enter" });
-    expect(input.value).toBe("hej from:albin@example.com ");
+    expect(input.value).toBe("hej from:olle@example.com ");
     fireEvent.change(input, { target: { value: "in:rec" } });
     expect(screen.getAllByRole("option").map((o) => o.textContent)).toEqual(["Receipts"]);
     fireEvent.change(input, { target: { value: "after:" } });
