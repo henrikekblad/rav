@@ -5884,15 +5884,15 @@
             let account = crate::db::pool::with_user_db(&s.pool, &user, move |c| {
                 crate::db::fetch_accounts::insert_account_sealed(c, &crate::db::fetch_accounts::AccountFields {
                     name: "Jobb".into(), host: "imap.gmail.com".into(), port: 993, security: "tls".into(),
-                    username: "henrik@drivec.se".into(), auth: "password".into(), fetch_spam: false, enabled: false,
+                    username: "anna@work.example".into(), auth: "password".into(), fetch_spam: false, enabled: false,
                     apply_filters: true, cleanup_days: None, backfill_days: None, local_login: "hek@ekblad.example".into(), deliver_folder: None,
                 }, |id| seal(id, b"secret"), 1)
             }).await.unwrap();
-            let id = identity(&s, "henrik@drivec.se").await;
+            let id = identity(&s, "anna@work.example").await;
             let body = format!(r#"{{"mode":"account","account_id":{account},"host":"smtp.gmail.com","port":465,"security":"tls"}}"#);
             let (status, saved) = call(s.app.clone(), "PUT", &format!("/api/identities/{id}/smtp"), a(&s), &body).await;
             assert_eq!(status, StatusCode::OK, "{saved}");
-            assert_eq!(s.smtp.used.lock().unwrap()[0], ("smtp.gmail.com".to_string(), 465, "henrik@drivec.se".to_string(), false));
+            assert_eq!(s.smtp.used.lock().unwrap()[0], ("smtp.gmail.com".to_string(), 465, "anna@work.example".to_string(), false));
             let body = format!(r#"{{"mode":"account","account_id":{},"host":"smtp.gmail.com","port":465,"security":"tls"}}"#, account + 99);
             let (_, err) = call(s.app.clone(), "PUT", &format!("/api/identities/{id}/smtp"), a(&s), &body).await;
             assert_eq!(err["error"]["code"], "IDENTITY_SMTP_ACCOUNT_MISSING");

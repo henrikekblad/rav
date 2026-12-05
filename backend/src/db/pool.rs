@@ -328,15 +328,15 @@ mod tests {
         conn.execute_batch(
             "INSERT INTO fetch_accounts (id, name, host, username, auth, password_enc, created_at, updated_at)
                  VALUES (1, 'Gmail', 'imap.gmail.com', 'Anna@gmail.com', 'google', x'00', 0, 0),
-                        (2, 'Drivec', 'imap.drivec.example', 'anna@drivec.example', 'password', x'00', 0, 0),
+                        (2, 'Work', 'imap.work.example', 'anna@work.example', 'password', x'00', 0, 0),
                         (3, 'Old', 'imap.old.example', 'anna-old', 'password', x'00', 0, 0);
              INSERT INTO identities (id, display_name, email, is_default) VALUES
                  (1, 'Anna', 'anna@here.example', 1),
-                 (2, 'Anna', 'alias@drivec.example', 0),
+                 (2, 'Anna', 'alias@work.example', 0),
                  (3, 'Anna', 'anna@gmail.com', 0),
                  (4, 'Anna', 'other@here.example', 0);
              INSERT INTO identity_smtp (identity_id, mode, account_id, host, port, security, updated_at)
-                 VALUES (2, 'account', 2, 'smtp.drivec.example', 465, 'tls', 0),
+                 VALUES (2, 'account', 2, 'smtp.work.example', 465, 'tls', 0),
                         (4, 'custom', NULL, 'smtp.relay.example', 587, 'starttls', 0);
              INSERT INTO google_accounts (id, email, refresh_token_enc) VALUES
                  (1, 'anna@gmail.com', x'00'), (2, 'work@corp.example', x'00');",
@@ -347,7 +347,7 @@ mod tests {
             conn.query_row("SELECT account_id FROM identities WHERE id = ?1", [id], |r| r.get(0)).unwrap()
         };
         assert_eq!(account_of(1), None, "the mailbox's own address");
-        assert_eq!(account_of(2), Some(2), "sends through Drivec");
+        assert_eq!(account_of(2), Some(2), "sends through Work");
         assert_eq!(account_of(3), Some(1), "the Gmail account's address");
         assert_eq!(account_of(4), None, "a custom server is no account");
         let calendar_of = |id: i64| -> Option<i64> {

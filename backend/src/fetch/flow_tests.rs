@@ -211,11 +211,11 @@ async fn backfill_skips_mail_already_here() {
 async fn delivers_into_the_chosen_folder_creating_it_and_spam_still_to_junk() {
     let e = env();
     let remote = FakeRemote::gmail();
-    let local = Arc::new(MockImapClient::new().with_missing_folder("Drivec"));
+    let local = Arc::new(MockImapClient::new().with_missing_folder("Work"));
     let svc = service_with(Arc::clone(&e.db), remote.clone(), None, local.clone());
     svc.note_session(USER, local_creds());
     cache(&svc, "Junk", 1, "<unrelated@x>").await;
-    let account = add_account(&svc, AccountFields { deliver_folder: Some("Drivec".into()), ..fields(true, None) }).await;
+    let account = add_account(&svc, AccountFields { deliver_folder: Some("Work".into()), ..fields(true, None) }).await;
     run_account(&svc, USER, &account).await.unwrap();
 
     remote.add("INBOX", Some("<one@x>"), "One", 0, &[]);
@@ -223,9 +223,9 @@ async fn delivers_into_the_chosen_folder_creating_it_and_spam_still_to_junk() {
     remote.add("[Gmail]/Spam", Some("<spam@x>"), "Spam", 0, &[]);
     let r = run_account(&svc, USER, &account).await.unwrap();
     assert_eq!(r.fetched, 3);
-    assert_eq!(local.created_folders.lock().unwrap().clone(), vec!["Drivec".to_string()], "created once, when missing");
+    assert_eq!(local.created_folders.lock().unwrap().clone(), vec!["Work".to_string()], "created once, when missing");
     let folders: Vec<String> = local.appended_dated.lock().unwrap().iter().map(|a| a.0.clone()).collect();
-    assert_eq!(folders.iter().filter(|f| *f == "Drivec").count(), 2);
+    assert_eq!(folders.iter().filter(|f| *f == "Work").count(), 2);
     assert_eq!(folders.iter().filter(|f| *f == "Junk").count(), 1, "spam still goes to Junk");
     assert!(!folders.contains(&"INBOX".to_string()));
 }
@@ -239,7 +239,7 @@ async fn with_lmtp_and_filters_sieve_decides_over_the_chosen_folder() {
     let lmtp = LmtpTarget { host: "127.0.0.1".into(), port, recipient: "{login}".into() };
     let svc = service_with(Arc::clone(&e.db), remote.clone(), Some(lmtp), local.clone());
     svc.note_session(USER, local_creds());
-    let account = add_account(&svc, AccountFields { deliver_folder: Some("Drivec".into()), ..fields(false, None) }).await;
+    let account = add_account(&svc, AccountFields { deliver_folder: Some("Work".into()), ..fields(false, None) }).await;
     run_account(&svc, USER, &account).await.unwrap();
     remote.add("INBOX", Some("<one@x>"), "One", 0, &[]);
     assert_eq!(run_account(&svc, USER, &account).await.unwrap().fetched, 1);
@@ -738,8 +738,8 @@ async fn an_alias_seen_in_the_source_sent_folder_needs_a_sent_copy() {
     let remote = FakeRemote::gmail();
     let svc = service(Arc::clone(&e.db), remote.clone(), None);
     let account = add_account(&svc, fields(false, None)).await;
-    remote.add_from("[Gmail]/Sent Mail", "Henrik <henrik@alias.example>", "<recent@x>", "Recent", 1);
-    let sent = remote.add_from("[Gmail]/All Mail", "Henrik <henrik@alias.example>", "<old@x>", "Old offer", 20);
+    remote.add_from("[Gmail]/Sent Mail", "Anna <henrik@alias.example>", "<recent@x>", "Recent", 1);
+    let sent = remote.add_from("[Gmail]/All Mail", "Anna <henrik@alias.example>", "<old@x>", "Old offer", 20);
     cache_copy(&svc, &remote, "[Gmail]/All Mail", sent, "INBOX", 1, "<old@x>").await;
     let p = svc.cleanup_now(USER, account.id, 7, false).await.unwrap();
     assert_eq!((p.by_local, p.kept), (0, 1), "{p:?}");

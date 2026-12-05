@@ -340,7 +340,7 @@ pub fn build_reply(ics: &str, attendee_email: &str, attendee_name: Option<&str>,
 mod tests {
     use super::*;
 
-    const GOOGLE_INVITE: &str = "BEGIN:VCALENDAR\r\nPRODID:-//Google Inc//Google Calendar 70.9054//EN\r\nVERSION:2.0\r\nCALSCALE:GREGORIAN\r\nMETHOD:REQUEST\r\nBEGIN:VTIMEZONE\r\nTZID:Europe/Stockholm\r\nEND:VTIMEZONE\r\nBEGIN:VEVENT\r\nDTSTART;TZID=Europe/Stockholm:20261203T093000\r\nDTEND;TZID=Europe/Stockholm:20261203T103000\r\nDTSTAMP:20261202T120000Z\r\nORGANIZER;CN=Albin Olausson:mailto:albin@example.se\r\nUID:abc123@google.com\r\nATTENDEE;CUTYPE=INDIVIDUAL;ROLE=REQ-PARTICIPANT;PARTSTAT=NEEDS-ACTION;RSVP=TRUE;CN=henrik@example.se;X-NUM-GUESTS=0:mailto:henrik@example.se\r\nATTENDEE;CUTYPE=INDIVIDUAL;ROLE=REQ-PARTICIPANT;PARTSTAT=ACCEPTED;RSVP=TRUE;CN=Albin Olausson;X-NUM-GUESTS=0:mailto:albin@example.se\r\nSEQUENCE:0\r\nSUMMARY:Diskussion om förmätning\\, per depå\r\nLOCATION:Kontoret\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n";
+    const GOOGLE_INVITE: &str = "BEGIN:VCALENDAR\r\nPRODID:-//Google Inc//Google Calendar 70.9054//EN\r\nVERSION:2.0\r\nCALSCALE:GREGORIAN\r\nMETHOD:REQUEST\r\nBEGIN:VTIMEZONE\r\nTZID:Europe/Stockholm\r\nEND:VTIMEZONE\r\nBEGIN:VEVENT\r\nDTSTART;TZID=Europe/Stockholm:20261203T093000\r\nDTEND;TZID=Europe/Stockholm:20261203T103000\r\nDTSTAMP:20261202T120000Z\r\nORGANIZER;CN=Olle Organisatör:mailto:olle@example.se\r\nUID:abc123@google.com\r\nATTENDEE;CUTYPE=INDIVIDUAL;ROLE=REQ-PARTICIPANT;PARTSTAT=NEEDS-ACTION;RSVP=TRUE;CN=henrik@example.se;X-NUM-GUESTS=0:mailto:henrik@example.se\r\nATTENDEE;CUTYPE=INDIVIDUAL;ROLE=REQ-PARTICIPANT;PARTSTAT=ACCEPTED;RSVP=TRUE;CN=Olle Organisatör;X-NUM-GUESTS=0:mailto:olle@example.se\r\nSEQUENCE:0\r\nSUMMARY:Planeringsmöte\\, vecka 49\r\nLOCATION:Kontoret\r\nEND:VEVENT\r\nEND:VCALENDAR\r\n";
 
     #[test]
     fn strips_googles_reply_buttons() {
@@ -358,11 +358,11 @@ mod tests {
         let i = parse_invite(GOOGLE_INVITE).unwrap();
         assert_eq!(i.method, "REQUEST");
         assert_eq!(i.uid, "abc123@google.com");
-        assert_eq!(i.summary, "Diskussion om förmätning, per depå");
+        assert_eq!(i.summary, "Planeringsmöte, vecka 49");
         assert_eq!(i.tzid.as_deref(), Some("Europe/Stockholm"));
         assert_eq!(i.start, "20261203T093000");
         assert!(!i.all_day);
-        assert_eq!(i.organizer_email.as_deref(), Some("albin@example.se"));
+        assert_eq!(i.organizer_email.as_deref(), Some("olle@example.se"));
         assert_eq!(i.attendees.len(), 2);
         assert_eq!(i.attendees[0].partstat, "NEEDS-ACTION");
     }
@@ -374,9 +374,9 @@ mod tests {
         assert!(r.contains("UID:abc123@google.com\r\n"));
         assert!(r.contains("SEQUENCE:0\r\n"));
         assert!(r.contains("DTSTART;TZID=Europe/Stockholm:20261203T093000\r\n"));
-        assert!(r.contains("ORGANIZER;CN=\"Albin Olausson\":mailto:albin@example.se\r\n"));
+        assert!(r.contains("ORGANIZER;CN=\"Olle Organisatör\":mailto:olle@example.se\r\n"));
         assert!(r.contains("ATTENDEE;PARTSTAT=ACCEPTED;CN=\"Anna Berg\":mailto:anna@example.se\r\n"));
-        assert!(!r.contains("albin@example.se;X-NUM"), "only the answering attendee is listed");
+        assert!(!r.contains("olle@example.se;X-NUM"), "only the answering attendee is listed");
         assert!(r.lines().all(|l| l.len() <= 75));
     }
 }

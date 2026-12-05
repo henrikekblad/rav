@@ -38,15 +38,15 @@ const gmail: FetchAccount = {
   last_not_delivered: null,
   deliver_folder: null,
 };
-const drivec: FetchAccount = {
+const work: FetchAccount = {
   ...gmail,
   id: 2,
-  name: "Drivec",
-  host: "imap.drivec.example",
-  username: "anna@drivec.example",
+  name: "Work",
+  host: "imap.work.example",
+  username: "anna@work.example",
   auth: "password",
   cleanup_days: null,
-  deliver_folder: "Drivec",
+  deliver_folder: "Work",
   fetched_today: 0,
 };
 const gmailIdentity: Identity = {
@@ -90,7 +90,7 @@ describe("Connected accounts", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     useAuthStore.setState({ activeAccountId: "acc-1" });
-    accounts = [gmail, drivec];
+    accounts = [gmail, work];
     identities = [gmailIdentity, ownIdentity];
     calendars = [gmailCalendar, workCalendar];
     oauth = [];
@@ -111,8 +111,8 @@ describe("Connected accounts", () => {
           };
         }
         return {
-          server: { source: "autoconfig", host: "imap.drivec.example", port: 993, security: "tls", username: email },
-          smtp: { source: "autoconfig", host: "smtp.drivec.example", port: 465, security: "tls", username: email },
+          server: { source: "autoconfig", host: "imap.work.example", port: 993, security: "tls", username: email },
+          smtp: { source: "autoconfig", host: "smtp.work.example", port: 465, security: "tls", username: email },
           provider: null,
           hint: null,
         };
@@ -134,7 +134,7 @@ describe("Connected accounts", () => {
     expect(within(g).getByRole("switch", { name: "Calendar" }).getAttribute("aria-checked")).toBe("true");
     expect(within(g).getByText("Anna")).toBeDefined();
 
-    const d = await card("Drivec");
+    const d = await card("Work");
     expect(d.querySelector('[data-provider="generic"]')).not.toBeNull();
     expect(within(d).getByRole("switch", { name: "Send" }).getAttribute("aria-checked")).toBe("false");
     expect(within(d).getByText(/CalDAV\) are coming later/)).toBeDefined();
@@ -148,57 +148,57 @@ describe("Connected accounts", () => {
   it("switches receiving and sending, and sends through the account's own server", async () => {
     api.put.mockResolvedValue({});
     renderIt();
-    const d = await card("Drivec");
+    const d = await card("Work");
     fireEvent.click(within(d).getByRole("switch", { name: "Send" }));
     await waitFor(() =>
-      expect(api.put).toHaveBeenCalledWith("/fetch-accounts/2/send", { enabled: true, host: "smtp.drivec.example", port: 465, security: "tls" }),
+      expect(api.put).toHaveBeenCalledWith("/fetch-accounts/2/send", { enabled: true, host: "smtp.work.example", port: 465, security: "tls" }),
     );
     fireEvent.click(within(d).getByRole("switch", { name: "Receive" }));
-    await waitFor(() => expect(api.put).toHaveBeenCalledWith("/fetch-accounts/2", expect.objectContaining({ enabled: false, deliver_folder: "Drivec" })));
+    await waitFor(() => expect(api.put).toHaveBeenCalledWith("/fetch-accounts/2", expect.objectContaining({ enabled: false, deliver_folder: "Work" })));
     const g = await card("Gmail");
     fireEvent.click(within(g).getByRole("switch", { name: "Send" }));
     await waitFor(() => expect(api.put).toHaveBeenCalledWith("/fetch-accounts/1/send", { enabled: false }));
   });
 
   it("tells when the filters decide over the chosen folder", async () => {
-    accounts = [{ ...drivec, apply_filters: true }];
+    accounts = [{ ...work, apply_filters: true }];
     renderIt();
-    const d = await card("Drivec");
+    const d = await card("Work");
     expect(within(d).getByTestId("delivery-hint").textContent).toMatch(/Your filters \(Sieve\) decide/);
   });
 
   it("adds an account: address, services, one sign-in", async () => {
     api.post.mockImplementation(async (path: string) => {
-      if (path === "/fetch-accounts") return { ...drivec, id: 3, send_error: null };
+      if (path === "/fetch-accounts") return { ...work, id: 3, send_error: null };
       throw new Error(`unexpected POST ${path}`);
     });
     accounts = [];
     calendars = [];
     renderIt();
     fireEvent.click(await screen.findByRole("button", { name: /Add account/ }));
-    fireEvent.change(screen.getByLabelText("Email address"), { target: { value: "anna@drivec.example" } });
+    fireEvent.change(screen.getByLabelText("Email address"), { target: { value: "anna@work.example" } });
     fireEvent.click(screen.getByRole("button", { name: /Continue/ }));
     await screen.findByText(/found at the provider/);
-    expect((screen.getByLabelText("Account name") as HTMLInputElement).value).toBe("Drivec");
-    expect((screen.getByLabelText("IMAP server") as HTMLInputElement).value).toBe("imap.drivec.example");
+    expect((screen.getByLabelText("Account name") as HTMLInputElement).value).toBe("Work");
+    expect((screen.getByLabelText("IMAP server") as HTMLInputElement).value).toBe("imap.work.example");
     // Calendar and contacts are for later with this provider.
     expect(screen.getByRole("checkbox", { name: /Calendar/ }).hasAttribute("disabled")).toBe(true);
     fireEvent.change(screen.getByLabelText("Your name as sender"), { target: { value: "Anna A" } });
     fireEvent.change(screen.getByLabelText("Deliver to folder"), { target: { value: "\u0000new" } });
-    fireEvent.change(screen.getByLabelText("Folder name"), { target: { value: "Drivec" } });
+    fireEvent.change(screen.getByLabelText("Folder name"), { target: { value: "Work" } });
     fireEvent.blur(screen.getByLabelText("Folder name"));
     fireEvent.change(screen.getByLabelText("Password or app password"), { target: { value: "secret" } });
     fireEvent.click(screen.getByRole("button", { name: /^Add account$/ }));
     await waitFor(() => expect(api.post).toHaveBeenCalledWith("/fetch-accounts", expect.anything()));
     expect(api.post.mock.calls[0][1]).toMatchObject({
-      name: "Drivec",
-      host: "imap.drivec.example",
-      username: "anna@drivec.example",
+      name: "Work",
+      host: "imap.work.example",
+      username: "anna@work.example",
       password: "secret",
       enabled: true,
       send: true,
       sender_name: "Anna A",
-      deliver_folder: "Drivec",
+      deliver_folder: "Work",
     });
     await waitFor(() => expect(toast.success).toHaveBeenCalled());
   });
@@ -297,7 +297,7 @@ describe("Connected accounts", () => {
     expect(within(g).getByText(/3 meddelanden i dag/)).toBeDefined();
     expect(within(g).getByText("Avsändaridentitet")).toBeDefined();
     expect(within(g).getByText("Kommer senare")).toBeDefined();
-    const d = await card("Drivec");
+    const d = await card("Work");
     expect(within(d).getByText(/Hämtad e-post läggs direkt i den här mappen/)).toBeDefined();
     fireEvent.click(screen.getByRole("button", { name: /Lägg till konto/ }));
     expect(screen.getByRole("button", { name: /Fortsätt/ })).toBeDefined();

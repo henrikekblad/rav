@@ -37,10 +37,10 @@ describe("SendThroughForm", () => {
     api.get.mockImplementation(async (path: string) => {
       if (path === "/health") return { status: "ok", capabilities: ["fetch_accounts", "identity_smtp"] };
       if (path === "/fetch-accounts") {
-        return { accounts: [{ id: 7, name: "Jobb", username: "henrik@drivec.se", host: "imap.gmail.com" }], lmtp: true, allow_plain: false, oauth: [] };
+        return { accounts: [{ id: 7, name: "Jobb", username: "anna@work.example", host: "imap.gmail.com" }], lmtp: true, allow_plain: false, oauth: [] };
       }
       if (path.startsWith("/fetch-accounts/autoconfig")) {
-        return { server: null, smtp: { source: "provider", host: "smtp.gmail.com", port: 465, security: "tls", username: "henrik@drivec.se" }, provider: "google", hint: null };
+        return { server: null, smtp: { source: "provider", host: "smtp.gmail.com", port: 465, security: "tls", username: "anna@work.example" }, provider: "google", hint: null };
       }
       throw new Error(path);
     });
